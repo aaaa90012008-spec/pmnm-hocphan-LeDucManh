@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<span class="eyebrow">CHÀO MỪNG BẠN ĐẾN VỚI</span>
+<h1>{{ shop.name }}</h1>
+<p>Không gian thư giãn bên dòng Hương Giang, nơi mỗi tách cà phê đều được chuẩn bị bằng sự chỉn chu.</p>
+<a class="primary-button" href="{{ url_for('menu') }}">Khám phá thực đơn</a>
+</section>
+<section class="intro-grid">
+<article class="info-panel"><h2>Hương vị thân quen</h2><p>Cà phê, trà và các thức uống cho những khoảnh khắc gặp gỡ, nghỉ ngơi.</p></article>
+<article class="info-panel"><h2>Ghé thăm chúng tôi</h2><p>{{ shop.address }}<br>Điện thoại: {{ shop.phone }}</p><a href="{{ url_for('contact') }}">Thông tin liên hệ →</a></article>
+</section>
+{% endblock %}

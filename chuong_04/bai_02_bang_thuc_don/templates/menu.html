@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thực đơn ({{ menu|length }} món)</title>
+<style>
+*{box-sizing:border-box} body{margin:0;padding:36px 18px;font-family:Arial,sans-serif;background:#f3f7f4;color:#24352b}
+.container{max-width:980px;margin:auto;padding:30px;background:white;border-radius:16px;box-shadow:0 10px 35px #173f2812}
+header{border-bottom:3px solid #35a45b;padding-bottom:18px;margin-bottom:24px} h1{color:#176b3a;margin:0 0 8px}
+.subtitle{color:#708078;margin:0}.badge{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:20px;color:#176b3a;background:#e2f5e8;font-weight:700}
+table{width:100%;border-collapse:collapse} th{background:#176b3a;color:white;text-align:left} th,td{padding:15px;border-bottom:1px solid #e7eee9}
+tbody tr:hover{background:#f7fbf8}.price{color:#176b3a;font-weight:700}.het-hang td{color:#858d88;background:#fffafa}
+.status{display:inline-block;padding:6px 11px;border-radius:20px;font-size:13px;font-weight:700}.con-hang{color:#176b3a;background:#e1f5e7}
+.het-hang .status{color:#a52a2a;background:#fde8e7}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.stat{padding:20px;background:#edf8f0;border-radius:12px}.stat span{display:block;color:#718078;margin-bottom:8px}.stat strong{color:#176b3a;font-size:23px}
+.empty{padding:32px;text-align:center;color:#6c7a71;background:#f7faf8;border-radius:12px}footer{margin-top:28px;text-align:center;color:#89958e;font-size:13px}
+@media(max-width:620px){.container{padding:18px}th,td{padding:10px 7px;font-size:13px}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="container">
+<header><h1>Bảng thực đơn</h1><p class="subtitle">Danh sách đồ uống và tình trạng phục vụ</p>
+<span class="badge">Thực đơn ({{ menu|length }} món)</span></header>
+{% if menu %}
+<table><thead><tr><th>Cột STT</th><th>Tên cà phê / món</th><th>Giá</th><th>Tình trạng</th></tr></thead><tbody>
+{% for item in menu %}
+<tr class="{% if not item.available %}het-hang{% endif %}">
+<td>{{ loop.index }}</td><td>{{ item.name|title }}</td><td class="price">{{ item.price|vnd }}</td>
+<td>{% if item.available %}<span class="status con-hang">Còn hàng</span>{% else %}<span class="status">Hết hàng</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table>
+{% set average_price = (menu|sum(attribute='price')) / (menu|length) %}
+{% set available_count = menu|selectattr('available')|list|length %}
+<section class="stats"><div class="stat"><span>Giá trung bình</span><strong>{{ average_price|vnd }}</strong></div>
+<div class="stat"><span>Số món đang có</span><strong>{{ available_count }} món</strong></div></section>
+{% else %}<div class="empty">Chưa có món nào.</div>{% endif %}
+<footer>Phần mềm mã nguồn mở · Chương 4 – Template với Jinja2</footer>
+</main></body></html>

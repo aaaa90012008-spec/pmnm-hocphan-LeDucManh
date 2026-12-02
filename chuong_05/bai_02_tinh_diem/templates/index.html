@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính điểm học phần</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f6fb;font-family:Arial,sans-serif;color:#263247}
+.card{width:min(680px,100%);padding:32px;background:#fff;border-radius:18px;box-shadow:0 12px 35px #26324714}
+h1{margin:0 0 8px;color:#243f83}.sub{margin:0 0 24px;color:#6d7890;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.field label{display:block;font-weight:700;margin-bottom:8px}
+.field input{width:100%;height:46px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+.field input:focus{outline:2px solid #a5b4fc;border-color:#4f46e5}.weight{font-size:13px;color:#64748b;margin:0 0 8px}
+.error{min-height:40px;margin-top:6px;color:#c62828;font-size:13px;line-height:1.4}
+button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:9px;background:#344da1;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.result{margin-top:24px;padding:22px;border-radius:12px;background:#eef2ff;border-left:4px solid #465bb2}
+.score{font-size:34px;font-weight:800;color:#263f91}.grade{display:inline-block;margin-left:12px;padding:7px 13px;border-radius:8px;background:#dce4ff;color:#263f91;font-weight:800}
+.note{margin:12px 0 0;color:#a33b25;font-weight:700}.hint{margin-top:18px;color:#748096;font-size:13px}
+@media(max-width:560px){.card{padding:22px}.grid{grid-template-columns:1fr}.error{min-height:0}}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>Tính điểm học phần</h1>
+<p class="sub">Nhập điểm chuyên cần, giữa kỳ và cuối kỳ. Điểm tổng kết được tính theo trọng số 10% – 30% – 60%.</p>
+<form method="POST" action="{{ url_for('grade_calculator') }}" novalidate>
+<div class="grid">
+<div class="field">
+<label for="cc">Chuyên cần (CC)</label><p class="weight">Trọng số 10%</p>
+<input id="cc" name="cc" type="text" inputmode="decimal" placeholder="0 – 10" value="{{ values.cc }}">
+<div class="error">{{ errors.cc }}</div>
+</div>
+<div class="field">
+<label for="gk">Giữa kỳ (GK)</label><p class="weight">Trọng số 30%</p>
+<input id="gk" name="gk" type="text" inputmode="decimal" placeholder="0 – 10" value="{{ values.gk }}">
+<div class="error">{{ errors.gk }}</div>
+</div>
+<div class="field">
+<label for="ck">Cuối kỳ (CK)</label><p class="weight">Trọng số 60%</p>
+<input id="ck" name="ck" type="text" inputmode="decimal" placeholder="0 – 10" value="{{ values.ck }}">
+<div class="error">{{ errors.ck }}</div>
+</div>
+</div>
+<button type="submit">Tính điểm học phần</button>
+</form>
+{% if total is not none %}
+<section class="result">
+<div>Điểm học phần</div>
+<span class="score">{{ "%.1f"|format(total) }}</span>
+<span class="grade">Xếp loại {{ letter }}</span>
+{% if note %}<p class="note">{{ note }}</p>{% endif %}
+</section>
+{% endif %}
+<p class="hint">Chấp nhận dấu phẩy hoặc dấu chấm thập phân. Điểm mỗi thành phần phải từ 0 đến 10.</p>
+</main>
+</body>
+</html>
