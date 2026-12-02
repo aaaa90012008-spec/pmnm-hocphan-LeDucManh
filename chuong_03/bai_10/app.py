@@ -1,3 +1,4 @@
+from flask import jsonify, request
 from flask import redirect, url_for, abort
 from datetime import datetime
 import random
@@ -198,3 +199,42 @@ def page_not_found(error):
     </body>
     </html>
     """, 404
+
+# ==========================================
+# BÀI 12 - MỘT URL, NHIỀU PHƯƠNG THỨC
+# ==========================================
+
+# Biến toàn cục lưu giá trị bộ đếm
+counter = 0
+
+
+@app.route("/counter", methods=["GET", "POST", "DELETE"])
+def counter_api():
+    global counter
+
+    # GET: Xem giá trị bộ đếm
+    if request.method == "GET":
+        return jsonify({
+            "counter": counter
+        })
+
+    # POST: Tăng giá trị bộ đếm
+    elif request.method == "POST":
+        step = request.args.get("step", default=1, type=int)
+
+        if step is None or step < 1:
+            return jsonify({
+                "error": "step phải là số nguyên dương"
+            }), 400
+
+        counter += step
+
+        return jsonify({
+            "counter": counter,
+            "message": f"Đã tăng {step}"
+        })
+
+    # DELETE: Đặt lại bộ đếm về 0
+    elif request.method == "DELETE":
+        counter = 0
+        return "", 204

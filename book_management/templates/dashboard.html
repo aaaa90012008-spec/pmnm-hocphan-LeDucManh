@@ -1,0 +1,171 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Book Manager Pro{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">TỔNG QUAN HỆ THỐNG</div>
+        <h1>Dashboard</h1>
+        <p>Chào mừng bạn đến với hệ thống quản lý thư viện.</p>
+    </div>
+
+    <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+        + Thêm sách mới
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon blue-icon">▤</div>
+            <span class="stat-tag">Danh mục</span>
+        </div>
+        <div class="stat-label">Tổng danh mục</div>
+        <div class="stat-number">{{ stats.total_categories }}</div>
+        <div class="stat-note">Nhóm sách đang quản lý</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon purple-icon">▣</div>
+            <span class="stat-tag">Đầu sách</span>
+        </div>
+        <div class="stat-label">Tổng đầu sách</div>
+        <div class="stat-number">{{ stats.total_books }}</div>
+        <div class="stat-note">Các đầu sách trong thư viện</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon green-icon">▥</div>
+            <span class="stat-tag">Kho sách</span>
+        </div>
+        <div class="stat-label">Tổng số lượng</div>
+        <div class="stat-number">{{ "{:,}".format(stats.total_quantity) }}</div>
+        <div class="stat-note">Tổng số quyển sách</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon orange-icon">₫</div>
+            <span class="stat-tag">Giá trị</span>
+        </div>
+        <div class="stat-label">Giá trị kho sách</div>
+        <div class="stat-number stat-money">
+            {{ "{:,.0f}".format(stats.total_value) }}
+        </div>
+        <div class="stat-note">VNĐ theo số lượng và đơn giá</div>
+    </div>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Thống kê theo danh mục</h3>
+                <p>Số đầu sách thuộc từng danh mục</p>
+            </div>
+            <a href="{{ url_for('categories') }}">Xem tất cả →</a>
+        </div>
+
+        {% set max_books = category_stats|map(attribute='total_books')|max if category_stats else 1 %}
+        <div class="chart-list">
+            {% for item in category_stats %}
+            <div class="chart-row">
+                <div class="chart-info">
+                    <span>{{ item.name }}</span>
+                    <strong>{{ item.total_books }} đầu sách</strong>
+                </div>
+                <div class="chart-track">
+                    <div class="chart-fill"
+                         style="width: {{ (item.total_books / max_books * 100) if max_books else 0 }}%">
+                    </div>
+                </div>
+                <div class="chart-foot">
+                    Tổng số lượng: {{ item.total_quantity }} quyển
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">Chưa có dữ liệu danh mục.</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Cảnh báo số lượng thấp</h3>
+                <p>Sách còn không quá 5 quyển</p>
+            </div>
+            <span class="warning-badge">{{ low_stock|length }} sách</span>
+        </div>
+
+        <div class="low-stock-list">
+            {% for book in low_stock %}
+            <div class="stock-item">
+                <div class="stock-avatar">{{ book.title[0]|upper }}</div>
+                <div class="stock-info">
+                    <strong>{{ book.title }}</strong>
+                    <small>{{ book.category_name }}</small>
+                </div>
+                <span class="stock-number">{{ book.quantity }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">Không có sách sắp hết.</div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Sách mới cập nhật</h3>
+            <p>Danh sách 5 đầu sách được thêm gần đây</p>
+        </div>
+        <a href="{{ url_for('books') }}">Xem toàn bộ →</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>TÊN SÁCH</th>
+                    <th>TÁC GIẢ</th>
+                    <th>DANH MỤC</th>
+                    <th>ĐƠN GIÁ</th>
+                    <th>SỐ LƯỢNG</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for book in recent_books %}
+                <tr>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author }}</td>
+                    <td><span class="category-badge">{{ book.category_name }}</span></td>
+                    <td>{{ "{:,.0f}".format(book.price) }} đ</td>
+                    <td>
+                        <span class="{% if book.quantity <= 5 %}quantity-low{% else %}quantity-normal{% endif %}">
+                            {{ book.quantity }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">Chưa có sách.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

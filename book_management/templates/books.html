@@ -1,0 +1,152 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quản lý sách | Book Manager Pro{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">QUẢN LÝ THƯ VIỆN</div>
+        <h1>Quản lý sách</h1>
+        <p>Quản lý thông tin sách và danh mục tương ứng.</p>
+    </div>
+
+    <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+        + Thêm sách mới
+    </a>
+</div>
+
+<div class="panel">
+    <form method="GET" action="{{ url_for('books') }}" class="filter-form">
+
+        <div class="search-input">
+            <span>⌕</span>
+            <input type="text" name="keyword"
+                   value="{{ keyword }}"
+                   placeholder="Tìm tên sách hoặc tác giả...">
+        </div>
+
+        <select name="category_id">
+            <option value="">Tất cả danh mục</option>
+            {% for item in categories %}
+            <option value="{{ item.id }}"
+                {% if selected_category == item.id %}selected{% endif %}>
+                {{ item.name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary">Lọc dữ liệu</button>
+        <a href="{{ url_for('books') }}" class="btn btn-light">Đặt lại</a>
+
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Danh sách sách</h3>
+            <p>Tìm thấy {{ total }} đầu sách trong hệ thống</p>
+        </div>
+        <span class="total-badge">{{ total }} kết quả</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>MÃ</th>
+                    <th>TÊN SÁCH</th>
+                    <th>TÁC GIẢ</th>
+                    <th>DANH MỤC</th>
+                    <th>ĐƠN GIÁ</th>
+                    <th>SỐ LƯỢNG</th>
+                    <th>TRẠNG THÁI</th>
+                    <th>THAO TÁC</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td><span class="id-text">#{{ book.id }}</span></td>
+
+                    <td>
+                        <div class="book-name">
+                            <div class="book-avatar">{{ book.title[0]|upper }}</div>
+                            <strong>{{ book.title }}</strong>
+                        </div>
+                    </td>
+
+                    <td>{{ book.author }}</td>
+
+                    <td>
+                        <span class="category-badge">
+                            {{ book.category_name }}
+                        </span>
+                    </td>
+
+                    <td><strong>{{ "{:,.0f}".format(book.price) }} đ</strong></td>
+
+                    <td>{{ book.quantity }}</td>
+
+                    <td>
+                        {% if book.quantity == 0 %}
+                            <span class="status-badge status-out">Hết hàng</span>
+                        {% elif book.quantity <= 5 %}
+                            <span class="status-badge status-low">Sắp hết</span>
+                        {% else %}
+                            <span class="status-badge status-good">Còn hàng</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('edit_book', id=book.id) }}"
+                               class="btn btn-edit">Sửa</a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_book', id=book.id) }}"
+                                  onsubmit="return confirmDelete('Bạn có chắc muốn xóa sách này?')">
+                                <button type="submit" class="btn btn-delete">
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        Không tìm thấy sách phù hợp.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <span>Trang {{ page }} / {{ total_pages }}</span>
+
+        <div class="pagination-buttons">
+            {% if page > 1 %}
+            <a class="btn btn-light"
+               href="{{ url_for('books', page=page-1, keyword=keyword, category_id=selected_category or '') }}">
+                ← Trước
+            </a>
+            {% endif %}
+
+            {% if page < total_pages %}
+            <a class="btn btn-primary"
+               href="{{ url_for('books', page=page+1, keyword=keyword, category_id=selected_category or '') }}">
+                Tiếp →
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

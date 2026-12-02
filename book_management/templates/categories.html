@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+
+{% block title %}Danh mục sách | Book Manager Pro{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">QUẢN LÝ DỮ LIỆU</div>
+        <h1>Danh mục sách</h1>
+        <p>Quản lý và phân loại các nhóm sách trong thư viện.</p>
+    </div>
+
+    <a href="{{ url_for('add_category') }}" class="btn btn-primary">
+        + Thêm danh mục
+    </a>
+</div>
+
+<div class="panel">
+    <form method="GET" class="search-bar">
+        <div class="search-input">
+            <span>⌕</span>
+            <input type="text" name="keyword"
+                   value="{{ keyword }}"
+                   placeholder="Tìm kiếm tên hoặc mô tả danh mục...">
+        </div>
+        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+        <a href="{{ url_for('categories') }}" class="btn btn-light">Đặt lại</a>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Danh sách danh mục</h3>
+            <p>Hiện có {{ categories|length }} danh mục phù hợp</p>
+        </div>
+        <span class="total-badge">{{ categories|length }} danh mục</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>MÃ</th>
+                    <th>TÊN DANH MỤC</th>
+                    <th>MÔ TẢ</th>
+                    <th>ĐẦU SÁCH</th>
+                    <th>TỔNG SỐ LƯỢNG</th>
+                    <th>THAO TÁC</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in categories %}
+                <tr>
+                    <td><span class="id-text">#{{ item.id }}</span></td>
+
+                    <td>
+                        <div class="category-name">
+                            <div class="category-avatar">{{ item.name[0]|upper }}</div>
+                            <strong>{{ item.name }}</strong>
+                        </div>
+                    </td>
+
+                    <td>{{ item.description or 'Chưa có mô tả' }}</td>
+                    <td>{{ item.total_books }}</td>
+                    <td>{{ item.total_quantity }}</td>
+
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('edit_category', id=item.id) }}"
+                               class="btn btn-edit">Sửa</a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_category', id=item.id) }}"
+                                  onsubmit="return confirmDelete('Bạn có chắc muốn xóa danh mục này?')">
+                                <button type="submit" class="btn btn-delete">
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        Không tìm thấy danh mục nào.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
