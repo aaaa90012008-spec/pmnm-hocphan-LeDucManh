@@ -1,4 +1,4 @@
-
+import math
 from flask import (
     Flask, request, jsonify, abort, redirect,
     url_for, make_response
@@ -498,6 +498,198 @@ def search():
             body += "<p>Không tìm thấy sinh viên phù hợp.</p>"
 
     return layout("Tìm kiếm sinh viên", body)
+
+# =========================================================
+# PART 2 - JSON API
+# Q7: API đọc dữ liệu
+# =========================================================
+
+@app.route("/api/students", methods=["GET"])
+def api_students():
+    students = list(STUDENTS.keys())
+
+    # Lọc theo lớp
+    lop = request.args.get("lop", "").strip()
+
+    if lop:
+        students = [
+            mssv for mssv in students
+            if STUDENTS[mssv]["lop"].casefold() == lop.casefold()
+        ]
+
+    # Lọc theo điểm trung bình
+    min_avg = None
+
+    if "min_avg" in request.args:
+        raw_min_avg = request.args.get("min_avg", "").strip()
+
+        try:
+            min_avg = float(raw_min_avg)
+
+            if not math.isfinite(min_avg):
+                raise ValueError
+
+        except ValueError:
+            abort(400, description="Tham số min_avg phải là số hợp lệ.")
+
+    result = []
+
+    for mssv in students:
+        summary = student_summary(mssv)
+
+        if min_avg is not None:
+            # Bỏ qua sinh viên chưa có điểm
+            if summary["average"] is None:
+                continue
+
+            if summary["average"] < min_avg:
+                continue
+
+        result.append(summary)
+
+    return jsonify(result)
+
+
+@app.route("/api/students/<mssv>", methods=["GET"])
+def api_student_detail(mssv):
+    if mssv not in STUDENTS:
+        abort(404, description="Không tìm thấy sinh viên.")
+
+    return jsonify(student_summary(mssv))
+
+
+# =========================================================
+# Q8: API quản lý điểm một học phần
+# GET, PUT, DELETE
+# =========================================================
+
+@app.route(
+    "/api/students/<mssv>/scores/<course>",
+    methods=["GET", "PUT", "DELETE"]
+)
+def api_student_score(mssv, course):
+
+    # Kiểm tra sinh viên
+    if mssv not in STUDENTS:
+        abort(404, description="Không tìm thấy sinh viên.")
+
+    scores = STUDENTS[mssv]["scores"]
+
+    # Chuẩn hóa mã học phần thành chữ hoa
+    course = course.upper()
+
+    # -----------------------------------------------------
+    # GET: Xem điểm học phần
+    # -----------------------------------------------------
+    if request.method == "GET":
+
+        if course not in scores:
+            abort(404, description="Sinh viên chưa có điểm học phần này.")
+
+        return jsonify({
+            "mssv": mssv,
+            "course": course,
+            "score": scores[course]
+        })
+
+    # -----------------------------------------------------
+    # PUT: Thêm hoặc cập nhật điểm
+    # -----------------------------------------------------
+    if request.method == "PUT":
+
+        if "score" not in request.args:
+            abort(400, description="Thiếu tham số score.")
+
+        raw_score = request.args.get("score", "").strip()
+
+        try:
+            score = float(raw_score)
+
+            if not math.isfinite(score):
+                raise ValueError
+
+        except ValueError:
+            abort(400, description="Điểm phải là một số hợp lệ.")
+
+        if score < 0 or score > 10:
+            abort(400, description="Điểm phải nằm trong khoảng từ 0 đến 10.")
+
+        # Xác định thêm mới hay cập nhật
+        is_new = course not in scores
+
+        # Lưu điểm
+        scores[course] = score
+
+        response = jsonify({
+            "mssv": mssv,
+            "course": course,
+            "score": scores[course],
+            "average": average(scores)
+        })
+
+        if is_new:
+            response.status_code = 201
+
+            response.headers["Location"] = url_for(
+                "api_student_score",
+                mssv=mssv,
+                course=course
+            )
+        else:
+            response.status_code = 200
+
+        return response
+
+    # -----------------------------------------------------
+    # DELETE: Xóa điểm học phần
+    # -----------------------------------------------------
+    if request.method == "DELETE":
+
+        if course not in scores:
+            abort(404, description="Sinh viên chưa có điểm học phần này.")
+
+        del scores[course]
+
+        return "", 204
+
+# =========================================================
+# PART 3 - Q9: TRANG LỖI THỐNG NHẤT
+# =========================================================
+
+@app.errorhandler(400)
+@app.errorhandler(404)
+@app.errorhandler(405)
+def handle_error(error):
+
+    status_code = error.code
+
+    error_titles = {
+        400: "Dữ liệu không hợp lệ",
+        404: "Không tìm thấy",
+        405: "Phương thức không được hỗ trợ"
+    }
+
+    title = error_titles.get(status_code, "Đã xảy ra lỗi")
+    detail = error.description
+
+    # API: trả về JSON
+    if request.path.startswith("/api/"):
+        response = jsonify({
+            "error": title,
+            "detail": detail
+        })
+        response.status_code = status_code
+        return response
+
+    # Web thông thường: trả về HTML
+    body = f"""
+        <h2>{escape(title)}</h2>
+        <p>Mã lỗi: {status_code}</p>
+        <p>{escape(detail)}</p>
+        <p><a href="{url_for('home')}">Quay về trang chủ</a></p>
+    """
+
+    return layout("Lỗi", body), status_code
 
 
 if __name__ == "__main__":
